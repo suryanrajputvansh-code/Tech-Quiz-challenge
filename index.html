@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Quiz Challenge</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font -->
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+    <style>
+        /* Custom styles */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Hide scrollbar for clean look */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white h-full flex items-center justify-center p-4">
+
+    <div class="w-full max-w-2xl mx-auto">
+
+        <!-- 1. Category Selection Screen -->
+        <div id="category-screen" class="text-center">
+            <h1 class="text-4xl font-bold mb-8">Tech Quiz Challenge</h1>
+            <p class="text-lg text-gray-300 mb-10">Choose your category to start:</p>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+                <button data-category="c" class="category-btn bg-indigo-600 hover:bg-indigo-700">
+                    <svg class="h-12 w-12 mx-auto mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 18l6-6-6-6M8 6l-6 6 6 6" />
+                    </svg>
+                    <span class="text-2xl font-bold">C</span>
+                </button>
+                <button data-category="cpp" class="category-btn bg-blue-600 hover:bg-blue-700">
+                    <svg class="h-12 w-12 mx-auto mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 18l6-6-6-6M8 6l-6 6 6 6" />
+                    </svg>
+                    <span class="text-2xl font-bold">C++</span>
+                </button>
+                <button data-category="html" class="category-btn bg-red-600 hover:bg-red-700">
+                    <svg class="h-12 w-12 mx-auto mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                    <span class="text-2xl font-bold">HTML</span>
+                </button>
+                <button data-category="css" class="category-btn bg-sky-500 hover:bg-sky-600">
+                    <svg class="h-12 w-12 mx-auto mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M5 12h14M3 8h14" />
+                    </svg>
+                    <span class="text-2xl font-bold">CSS</span>
+                </button>
+                <button data-category="javascript" class="category-btn bg-yellow-500 hover:bg-yellow-600 text-gray-900">
+                    <span class="text-5xl font-bold">JS</span>
+                </button>
+                <button data-category="python" class="category-btn bg-green-600 hover:bg-green-700">
+                    <svg class="h-12 w-12 mx-auto mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 18l6-6-6-6M8 6l-6 6 6 6" />
+                    </svg>
+                    <span class="text-2xl font-bold">Python</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. Quiz Screen (Hidden by default) -->
+        <div id="quiz-screen" class="hidden">
+            <div class="bg-gray-800 p-6 sm:p-8 rounded-2xl shadow-2xl">
+                <!-- Header: Timer and Question Count -->
+                <div class="flex justify-between items-center mb-6">
+                    <div id="timer" class="text-2xl font-mono px-4 py-2 bg-gray-700 rounded-lg">
+                        10:00
+                    </div>
+                    <div id="question-counter" class="text-lg text-gray-400 font-medium">
+                        Question 1 / 10
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-gray-700 rounded-full h-2.5 mb-6">
+                    <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+                </div>
+
+                <!-- Question -->
+                <h2 id="question-text" class="text-2xl sm:text-3xl font-semibold mb-8 min-h-[100px]">
+                    What is the full form of HTML?
+                </h2>
+
+                <!-- Options -->
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Options will be dynamically inserted here -->
+                </div>
+
+                <!-- Next Button (Initially hidden) -->
+                <button id="next-btn" class="hidden w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg mt-8 transition-all duration-300">
+                    Next Question
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. Scorecard Screen (Hidden by default) -->
+        <div id="score-screen" class="hidden text-center">
+            <div class="bg-gray-800 p-8 sm:p-12 rounded-2xl shadow-2xl">
+                <h2 class="text-4xl font-bold mb-6">Quiz Completed!</h2>
+                <p class="text-2xl text-gray-300 mb-4">Your final score is:</p>
+                <div id="final-score" class="text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-600 mb-10">
+                    8 / 10
+                </div>
+                <p id="score-feedback" class="text-xl text-gray-300 mb-10"></p>
+                
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button id="play-again-btn" class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition-all duration-300">
+                        Back to Home
+                    </button>
+                    <button id="ai-review-btn" class="w-full sm:w-auto bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition-all duration-300 flex items-center justify-center gap-2">
+                        ✨ Get AI-Powered Review
+                    </button>
+                </div>
+
+                <!-- AI Review Container (Hidden by default) -->
+                <div id="ai-review-container" class="hidden mt-8 text-left bg-gray-700 p-6 rounded-lg">
+                    <div id="ai-loading" class="flex items-center justify-center">
+                        <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span class="ml-3">Generating your personalized feedback...</span>
+                    </div>
+                    <p id="ai-review-text" class="text-gray-200 text-lg whitespace-pre-line"></p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- API Configuration ---
+        // NOTE: Leave apiKey as "" to use the integrated proxy.
+        const apiKey = ""; 
+        const apiModel = "gemini-2.5-flash-preview-09-2025";
+        const apiUrl = `https://generativanguage.googleapis.com/v1beta/models/${apiModel}:generateContent?key=${apiKey}`;
+
+        // --- DATA: Quiz Questions ---
+        const quizData = {
+            'c': [
+                {
+                    question: "What is the keyword used to declare a variable that cannot be modified?",
+                    options: ["const", "static", "final", "let"],
+                    answer: "const"
+                },
+                {
+                    question: "Which function is used to read a single character from the console in C?",
+                    options: ["getchar()", "scanf()", "printf()", "gets()"],
+                    answer: "getchar()"
+                },
+                {
+                    question: "What does 'NULL' represent in C?",
+                    options: ["A pointer to nothing", "The integer 0", "A character '0'", "An undefined value"],
+                    answer: "A pointer to nothing"
+                },
+                {
+                    question: "Which header file is required for dynamic memory allocation functions like malloc()?",
+                    options: ["stdlib.h", "stdio.h", "string.h", "math.h"],
+                    answer: "stdlib.h"
+                },
+                {
+                    question: "What is the size of 'int' in a 32-bit C compiler?",
+                    options: ["4 bytes", "2 bytes", "8 bytes", "Depends on the system"],
+                    answer: "4 bytes"
+                },
+                {
+                    question: "What is the purpose of the 'typedef' keyword?",
+                    options: ["To define a new type", "To create a type alias", "To define a new variable", "To create a constant"],
+                    answer: "To create a type alias"
+                },
+                {
+                    question: "Which operator is used to access the value at an address stored in a pointer?",
+                    options: ["*", "&", "->", "."],
+                    answer: "*"
+                },
+                {
+                    question: "What is the output of 'printf(\"%d\", 10 % 3);'?",
+                    options: ["1", "3", "0", "Error"],
+                    answer: "1"
+                },
+                {
+                    question: "Which of the following is NOT a storage class in C?",
+                    options: ["auto", "static", "register", "public"],
+                    answer: "public"
+                },
+                {
+                    question: "What does the 'break' statement do in a loop?",
+                    options: ["Exits the loop immediately", "Skips the current iteration", "Restarts the loop", "Ends the program"],
+                    answer: "Exits the loop immediately"
+                }
+            ],
+            'cpp': [
+                {
+                    question: "Which keyword is used to define a class in C++?",
+                    options: ["class", "struct", "object", "define"],
+                    answer: "class"
+                },
+                {
+                    question: "What is the concept of 'polymorphism' in C++?",
+                    options: ["Ability to take many forms", "Hiding implementation details", "Wrapping data and functions", "Inheriting properties"],
+                    answer: "Ability to take many forms"
+                },
+                {
+                    question: "Which of the following is not a fundamental data type in C++?",
+                    options: ["string", "int", "float", "char"],
+                    answer: "string"
+                },
+                {
+                    question: "What is a 'constructor' in C++?",
+                    options: ["A special function to initialize objects", "A function to destroy objects", "A function to copy objects", "A normal member function"],
+                    answer: "A special function to initialize objects"
+                },
+                {
+                    question: "How do you add a single-line comment in C++?",
+                    options: ["// comment", "/* comment */", "# comment", "<!-- comment -->"],
+                    answer: "// comment"
+                },
+                {
+                    question: "What is a 'destructor' in C++?",
+                    options: ["A function to destroy objects", "A special function to initialize objects", "A function to copy objects", "A normal member function"],
+                    answer: "A function to destroy objects"
+                },
+                {
+                    question: "Which keyword is used for inheritance in C++?",
+                    options: ["inherits", ":", "extends", "using"],
+                    answer: ":"
+                },
+                {
+                    question: "What is 'function overloading'?",
+                    options: ["Defining multiple functions with the same name but different parameters", "Defining a function that can call itself", "Replacing a base class function in a derived class", "Hiding implementation details"],
+                    answer: "Defining multiple functions with the same name but different parameters"
+                },
+                {
+                    question: "What does STL stand for in C++?",
+                    options: ["Standard Template Library", "Static Type Library", "Standard Type Language", "Simple Template Library"],
+                    answer: "Standard Template Library"
+                },
+                {
+                    question: "Which header is required for input/output operations like 'cout' and 'cin'?",
+                    options: ["<iostream>", "<stdio.h>", "<stdlib.h>", "<string>"],
+                    answer: "<iostream>"
+                }
+            ],
+            'html': [
+                {
+                    question: "What does HTML stand for?",
+                    options: ["Hyper Text Markup Language", "Hyperlinks and Text Markup Language", "Home Tool Markup Language", "Hyper Tool Multi Language"],
+                    answer: "Hyper Text Markup Language"
+                },
+                {
+                    question: "Which HTML tag is used to define an internal style sheet?",
+                    options: ["<style>", "<script>", "<css>", "<link>"],
+                    answer: "<style>"
+                },
+                {
+                    question: "What is the correct HTML element for inserting a line break?",
+                    options: ["<br>", "<break>", "<lb>", "<hr>"],
+                    answer: "<br>"
+                },
+                {
+                    question: "Which tag is used to create a hyperlink?",
+                    options: ["<a>", "<link>", "<h1>", "<p>"],
+                    answer: "<a>"
+                },
+                {
+                    question: "What does the 'alt' attribute in an <img> tag specify?",
+                    options: ["Alternative text for the image", "The alignment of the image", "The URL of the image", "The size of the image"],
+                    answer: "Alternative text for the image"
+                },
+                {
+                    question: "Which HTML element defines the title of a document?",
+                    options: ["<title>", "<head>", "<meta>", "<body>"],
+                    answer: "<title>"
+                },
+                {
+                    question: "How do you create an ordered list (a numbered list)?",
+                    options: ["<ol>", "<ul>", "<li>", "<dl>"],
+                    answer: "<ol>"
+                },
+                {
+                    question: "What is the correct HTML element for playing video files?",
+                    options: ["<video>", "<media>", "<movie>", "<sound>"],
+                    answer: "<video>"
+                },
+                {
+                    question: "Which tag is used to define the footer for a document or section?",
+                    options: ["<footer>", "<bottom>", "<section>", "<end>"],
+                    answer: "<footer>"
+                },
+                {
+                    question: "What does the 'href' attribute specify?",
+                    options: ["The URL of the page the link goes to", "The text to be displayed", "The target of the link", "The name of the link"],
+                    answer: "The URL of the page the link goes to"
+                }
+            ],
+            'css': [
+                {
+                    question: "What does CSS stand for?",
+                    options: ["Cascading Style Sheets", "Creative Style Sheets", "Computer Style Sheets", "Colorful Style Sheets"],
+                    answer: "Cascading Style Sheets"
+                },
+                {
+                    question: "Which CSS property is used to change the text color of an element?",
+                    options: ["color", "text-color", "font-color", "background-color"],
+                    answer: "color"
+                },
+                {
+                    question: "What is the correct CSS syntax for making all <p> elements bold?",
+                    options: ["p {font-weight: bold;}", "p {text-style: bold;}", "p {font-style: bold;}", "p {style: bold;}"],
+                    answer: "p {font-weight: bold;}"
+                },
+                {
+                    question: "How do you select an element with id 'demo'?",
+                    options: ["#demo", ".demo", "demo", "*demo"],
+                    answer: "#demo"
+                },
+                {
+                    question: "Which property is used to control the spacing between elements?",
+                    options: ["margin", "padding", "border", "spacing"],
+                    answer: "margin"
+                },
+                {
+                    question: "What is the 'box model' in CSS?",
+                    options: ["A box that wraps around every HTML element, consisting of: margins, borders, padding, and the content", "A model for 3D boxes", "A property to create boxes", "A way to style checkboxes"],
+                    answer: "A box that wraps around every HTML element, consisting of: margins, borders, padding, and the content"
+                },
+                {
+                    question: "Which property is used to make text bold?",
+                    options: ["font-weight", "text-style", "font-style", "text-decoration"],
+                    answer: "font-weight"
+                },
+                {
+                    question: "How do you select all 'p' elements inside a 'div' element?",
+                    options: ["div p", "div.p", "div + p", "div > p"],
+                    answer: "div p"
+                },
+                {
+                    question: "What is the difference between 'padding' and 'margin'?",
+                    options: ["Padding is space inside the border, margin is space outside the border", "Margin is space inside the border, padding is space outside the border", "They are the same", "Padding is for text, margin is for images"],
+                    answer: "Padding is space inside the border, margin is space outside the border"
+                },
+                {
+                    question: "Which value of the 'position' property makes an element stick to the viewport?",
+                    options: ["sticky", "fixed", "relative", "absolute"],
+                    answer: "fixed"
+                }
+            ],
+            'javascript': [
+                {
+                    question: "Which keyword is used to declare a variable in JavaScript that cannot be reassigned?",
+                    options: ["const", "let", "var", "static"],
+                    answer: "const"
+                },
+                {
+                    question: "How do you write 'Hello World' in an alert box?",
+                    options: ["alert('Hello World');", "msg('Hello World');", "console.log('Hello World');", "alertBox('Hello World');"],
+                    answer: "alert('Hello World');"
+                },
+                {
+                    question: "What is the correct way to write a JavaScript array?",
+                    options: ["var colors = ['red', 'green', 'blue'];", "var colors = (1:'red', 2:'green');", "var colors = 'red', 'green', 'blue';", "var colors = { 'red', 'green' };"],
+                    answer: "var colors = ['red', 'green', 'blue'];"
+                },
+                {
+                    question: "Which operator is used to assign a value to a variable?",
+                    options: ["=", "==", "===", "x"],
+                    answer: "="
+                },
+                {
+                    question: "What does 'NaN' stand for?",
+                    options: ["Not a Number", "New Auto Number", "No Action Needed", "Not applicable Number"],
+                    answer: "Not a Number"
+                },
+                {
+                    question: "How do you call a function named 'myFunction'?",
+                    options: ["myFunction()", "call function myFunction()", "myFunction", "call myFunction()"],
+                    answer: "myFunction()"
+                },
+                {
+                    question: "What is the 'DOM' in JavaScript?",
+                    options: ["Document Object Model", "Data Object Model", "Document Order Model", "Digital Object Model"],
+                    answer: "Document Object Model"
+                },
+                {
+                    question: "How do you add a comment in JavaScript?",
+                    options: ["//This is a comment", "<!--This is a comment-->", "'This is a comment", "#This is a comment"],
+                    answer: "//This is a comment"
+                },
+                {
+                    question: "Which event occurs when the user clicks on an HTML element?",
+                    options: ["onclick", "onmouseclick", "onchange", "onmouseover"],
+                    answer: "onclick"
+                },
+                {
+                    question: "What is 'JSON'?",
+                    options: ["A lightweight data-interchange format", "A JavaScript function", "A type of JavaScript variable", "A JavaScript library"],
+                    answer: "A lightweight data-interchange format"
+                }
+            ],
+            'python': [
+                {
+                    question: "Which keyword is used to define a function in Python?",
+                    options: ["def", "function", "fun", "define"],
+                    answer: "def"
+                },
+                {
+                    question: "What is the correct syntax to output 'Hello World' in Python?",
+                    options: ["print('Hello World')", "echo 'Hello World'", "console.log('Hello World')", "p('Hello World')"],
+                    answer: "print('Hello World')"
+                },
+                {
+                    question: "How do you create a list in Python?",
+                    options: ["myList = [1, 2, 3]", "myList = (1, 2, 3)", "myList = {1, 2, 3}", "myList = { 'a': 1, 'b': 2 }"],
+                    answer: "myList = [1, 2, 3]"
+                },
+                {
+                    question: "Which operator is used for exponentiation (power)?",
+                    options: ["**", "^", "*", "pow()"],
+                    answer: "**"
+                },
+                {
+                    question: "What does 'PEP 8' refer to?",
+                    options: ["The official style guide for Python code", "A Python enhancement proposal", "A package manager for Python", "Python's standard library"],
+                    answer: "The official style guide for Python code"
+                },
+                {
+                    question: "How do you create a dictionary in Python?",
+                    options: ["myDict = {'key': 'value'}", "myDict = ('key', 'value')", "myDict = ['key', 'value']", "myDict = {'key', 'value'}"],
+                    answer: "myDict = {'key': 'value'}"
+                },
+                {
+                    question: "Which statement is used to stop a loop?",
+                    options: ["break", "stop", "exit", "return"],
+                    answer: "break"
+                },
+                {
+                    question: "What is the correct syntax for an 'if' statement in Python?",
+                    options: ["if x > y:", "if (x > y)", "if x > y then:", "if x > y;"],
+                    answer: "if x > y:"
+                },
+                {
+                    question: "Which of these is NOT a core data type in Python?",
+                    options: ["Array", "List", "Dictionary", "Tuple"],
+                    answer: "Array"
+                },
+                {
+                    question: "What does the 'len()' function do?",
+                    options: ["Returns the length of an object", "Returns the left part of a string", "Returns a lowercase version of a string", "Loads a new library"],
+                    answer: "Returns the length of an object"
+                }
+            ]
+        };
+
+        // --- DOM Elements ---
+        const categoryScreen = document.getElementById('category-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const scoreScreen = document.getElementById('score-screen');
+
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const timerEl = document.getElementById('timer');
+        const questionCounterEl = document.getElementById('question-counter');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBarEl = document.getElementById('progress-bar');
+        
+        const finalScoreEl = document.getElementById('final-score');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        const scoreFeedbackEl = document.getElementById('score-feedback');
+        
+        // New AI-powered elements
+        const aiReviewBtn = document.getElementById('ai-review-btn');
+        const aiReviewContainer = document.getElementById('ai-review-container');
+        const aiLoading = document.getElementById('ai-loading');
+        const aiReviewText = document.getElementById('ai-review-text');
+
+        // --- State Variables ---
+        let currentCategory = '';
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timerInterval;
+        let timeLeft = 600; // 10 minutes (600 seconds)
+
+        // --- Functions ---
+
+        /**
+         * Initializes the quiz app, sets up event listeners.
+         */
+        function init() {
+            // Add click listener to all category buttons
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    currentCategory = button.dataset.category;
+                    startQuiz();
+                });
+                
+                // Add common styling to category buttons
+                button.classList.add(
+                    'text-white', 'font-bold', 'py-8', 'px-4', 
+                    'rounded-lg', 'text-xl', 'transition-all', 
+                    'duration-300', 'shadow-lg', 'transform', 'hover:scale-105',
+                    'flex', 'flex-col', 'items-center', 'justify-center'
+                );
+            });
+
+            // Add click listener for the "Next" button
+            nextBtn.addEventListener('click', handleNextQuestion);
+
+            // Add click listener for the "Play Again" button
+            playAgainBtn.addEventListener('click', resetQuiz);
+
+            // Add click listener for the AI Review button
+            aiReviewBtn.addEventListener('click', getAIReview);
+        }
+
+        /**
+         * Starts the quiz for the selected category.
+         */
+        function startQuiz() {
+            // Reset state
+            currentQuestions = quizData[currentCategory];
+            currentQuestionIndex = 0;
+            score = 0;
+            timeLeft = 600; // Reset timer to 10 minutes
+            progressBarEl.style.width = '0%'; // Reset progress bar
+
+            // Show quiz screen and hide category screen
+            categoryScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            scoreScreen.classList.add('hidden');
+
+            // Start the timer
+            startTimer();
+
+            // Load the first question
+            loadQuestion();
+        }
+
+        /**
+         * Loads the current question and its options.
+         */
+        function loadQuestion() {
+            // Clear previous options and reset button
+            optionsContainerEl.innerHTML = '';
+            nextBtn.classList.add('hidden');
+
+            // Get the current question object
+            const question = currentQuestions[currentQuestionIndex];
+
+            // Update UI elements
+            questionTextEl.textContent = question.question;
+            questionCounterEl.textContent = `Question ${currentQuestionIndex + 1} / ${currentQuestions.length}`;
+
+            // Update progress bar
+            const progressPercentage = ((currentQuestionIndex + 1) / currentQuestions.length) * 100;
+            progressBarEl.style.width = `${progressPercentage}%`;
+
+            // Create and append option buttons
+            question.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add(
+                    'option-btn', 'w-full', 'text-left', 'p-4', 'bg-gray-700', 
+                    'rounded-lg', 'hover:bg-gray-600', 'transition-all', 'duration-200'
+                );
+                
+                button.addEventListener('click', () => selectOption(button, option));
+                optionsContainerEl.appendChild(button);
+            });
+        }
+
+        /**
+         * Handles the logic when a user selects an option.
+         * @param {HTMLElement} selectedButton - The button element that was clicked.
+         * @param {string} selectedOption - The text content of the selected option.
+         */
+        function selectOption(selectedButton, selectedOption) {
+            // Disable all option buttons to prevent multiple answers
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('opacity-70');
+            });
+
+            const correctAnswer = currentQuestions[currentQuestionIndex].answer;
+
+            if (selectedOption === correctAnswer) {
+                // Correct answer
+                score++;
+                selectedButton.classList.remove('bg-gray-700', 'hover:bg-gray-600');
+                selectedButton.classList.add('bg-green-600', 'text-white');
+            } else {
+                // Wrong answer
+                selectedButton.classList.remove('bg-gray-700', 'hover:bg-gray-600');
+                selectedButton.classList.add('bg-red-600', 'text-white');
+
+                // Highlight the correct answer
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    if (btn.textContent === correctAnswer) {
+                        btn.classList.remove('bg-gray-700', 'hover:bg-gray-600');
+                        btn.classList.add('bg-green-600', 'text-white');
+                    }
+                });
+            }
+
+            // Show the "Next" button
+            nextBtn.classList.remove('hidden');
+        }
+
+        /**
+         * Handles the "Next" button click.
+         */
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentQuestions.length) {
+                // Load the next question
+                loadQuestion();
+            } else {
+                // End of quiz
+                endQuiz();
+            }
+        }
+
+        /**
+         * Starts the quiz timer.
+         */
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = formatTime(timeLeft);
+
+                if (timeLeft <= 0) {
+                    endQuiz();
+                }
+            }, 1000);
+        }
+
+        /**
+         * Formats seconds into a MM:SS string.
+         * @param {number} seconds - The total seconds left.
+         * @returns {string} - The formatted time string (e.g., "09:30").
+         */
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+
+        /**
+         * Ends the quiz and displays the score screen.
+         */
+        function endQuiz() {
+            // Stop the timer
+            clearInterval(timerInterval);
+
+            // Show score screen and hide quiz screen
+            quizScreen.classList.add('hidden');
+            scoreScreen.classList.remove('hidden');
+
+            // Display the final score
+            finalScoreEl.textContent = `${score} / ${currentQuestions.length}`;
+
+            // Display feedback message
+            const percentage = (score / currentQuestions.length) * 100;
+            let feedback = '';
+
+            if (percentage === 100) {
+                feedback = "Flawless! You're a true master!";
+            } else if (percentage >= 80) {
+                feedback = "Excellent job! You really know your stuff.";
+            } else if (percentage >= 50) {
+                feedback = "Good effort! A little more practice and you'll be an expert.";
+            } else {
+                feedback = "Keep practicing! You'll get there.";
+            }
+            scoreFeedbackEl.textContent = feedback;
+        }
+
+        /**
+         * Resets the quiz and returns to the category selection.
+         */
+        function resetQuiz() {
+            // Show category screen and hide score screen
+            scoreScreen.classList.add('hidden');
+            categoryScreen.classList.remove('hidden');
+
+            // Reset state variables
+            currentCategory = '';
+            currentQuestions = [];
+            currentQuestionIndex = 0;
+            score = 0;
+            timerEl.textContent = "10:00"; // Reset timer display
+            progressBarEl.style.width = '0%';
+            scoreFeedbackEl.textContent = '';
+
+            // Reset AI review section
+            aiReviewContainer.classList.add('hidden');
+            aiReviewBtn.classList.remove('hidden');
+            aiReviewBtn.disabled = false;
+            aiReviewText.textContent = '';
+        }
+
+        // --- Gemini API Functions ---
+
+        /**
+         * Handles the click event for the AI Review button.
+         */
+        async function getAIReview() {
+            console.log("Getting AI review...");
+            aiReviewBtn.disabled = true;
+            aiReviewContainer.classList.remove('hidden');
+            aiReviewText.textContent = '';
+            aiLoading.classList.remove('hidden');
+
+            const systemPrompt = "You are a friendly and encouraging programming tutor. Provide brief, helpful feedback (under 70 words) for a student who just finished a quiz.";
+            
+            // Capitalize the category name for the prompt
+            const categoryName = currentCategory.charAt(0).toUpperCase() + currentCategory.slice(1);
+            
+            const userQuery = `I just scored ${score} out of ${currentQuestions.length} on a ${categoryName} quiz. Give me an encouraging summary and suggest 2-3 specific sub-topics I should review to improve.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    temperature: 0.7,
+                    topK: 40,
+                    topP: 0.95,
+                    maxOutputTokens: 200,
+                }
+            };
+
+            try {
+                const apiCall = () => fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const response = await exponentialBackoff(apiCall);
+
+                if (!response.ok) {
+                    throw new Error(`API request failed with status ${response.status}`);
+                }
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    const text = candidate.content.parts[0].text;
+                    aiLoading.classList.add('hidden');
+                    aiReviewText.textContent = text;
+                    aiReviewBtn.classList.add('hidden'); // Hide button after successful generation
+                } else {
+                    throw new Error("Invalid API response structure.");
+                }
+
+            } catch (error) {
+                console.error("Error fetching AI review:", error);
+                aiLoading.classList.add('hidden');
+                aiReviewText.textContent = "Sorry, an error occurred while generating feedback. Please try again.";
+                aiReviewBtn.disabled = false; // Re-enable button on error
+            }
+        }
+
+        /**
+         * Implements exponential backoff for API calls.
+         * @param {function} fetchCall - The fetch function to execute.
+         * @param {number} maxRetries - Maximum number of retries.
+         */
+        async function exponentialBackoff(fetchCall, maxRetries = 5) {
+            let delay = 1000; // 1 second
+            let retries = 0;
+
+            while (retries < maxRetries) {
+                try {
+                    const response = await fetchCall();
+                    
+                    // Check for 429 (Too Many Requests) or 5xx server errors
+                    if ([429, 500, 502, 503, 504].includes(response.status)) {
+                        // This is a retryable error
+                        throw new Error(`Retryable error: ${response.status}`);
+                    }
+                    
+                    // Not a retryable error (e.g., 200 OK, 400 Bad Request), return response
+                    return response;
+
+                } catch (error) {
+                    retries++;
+                    if (retries >= maxRetries) {
+                        // Max retries reached
+                        throw error;
+                    }
+                    
+                    // Wait and try again
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2; // Double the delay
+                }
+            }
+        }
+
+
+        // --- Initialization ---
+        // Run the init function when the DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
+
